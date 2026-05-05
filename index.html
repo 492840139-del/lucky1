@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>白球概率计算器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 900px;
+            padding: 30px;
+            margin: 20px auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .description {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .calculator {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .jar {
+            margin-bottom: 25px;
+        }
+        
+        .jar-title {
+            display: flex;
+            align-items: center;
+            color: #3498db;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+        
+        .jar-icon {
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .result-section {
+            flex: 1;
+            min-width: 300px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .result-title {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e74c3c;
+        }
+        
+        .probability-display {
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #e74c3c;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #fff6f6 0%, #ffebeb 100%);
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.15);
+        }
+        
+        .jar-probability {
+            background-color: white;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid #3498db;
+        }
+        
+        .jar-probability.jar-b {
+            border-left-color: #9b59b6;
+        }
+        
+        .visualization {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .visual-title {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+        }
+        
+        .jars-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .jar-visual {
+            width: 200px;
+            text-align: center;
+        }
+        
+        .jar-label {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .balls-container {
+            height: 250px;
+            border: 3px solid #3498db;
+            border-radius: 15px;
+            padding: 15px;
+            overflow-y: auto;
+            background: linear-gradient(to bottom, #f0f8ff, #e6f7ff);
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            justify-content: center;
+        }
+        
+        .jar-b .balls-container {
+            border-color: #9b59b6;
+        }
+        
+        .white-ball, .black-ball {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            margin: 5px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .white-ball {
+            background: white;
+            border: 1px solid #dcdcdc;
+        }
+        
+        .black-ball {
+            background: #2c3e50;
+            border: 1px solid #1a2530;
+        }
+        
+        .white-ball:hover, .black-ball:hover {
+            transform: scale(1.2);
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-weight: 600;
+            text-align: center;
+            padding: 15px;
+            background-color: #ffebee;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .calculation-info {
+            background-color: #e8f4f8;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        
+        .formula {
+            font-family: monospace;
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator {
+                flex-direction: column;
+            }
+            
+            .jars-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>白球概率计算器</h1>
+            <p class="description">分配50个白球和50个黑球到两个罐子中。随机抽取一个罐子，再从中随机抽取一球。输入罐子A的球数，计算抽到白球的概率。</p>
+        </header>
+        
+        <div class="calculator">
+            <div class="input-section">
+                <div class="jar">
+                    <div class="jar-title">
+                        <span class="jar-icon">⚱️</span>
+                        <h2>罐子 A</h2>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="jarAWhite">白球数量 (0-50):</label>
+                        <input type="number" id="jarAWhite" min="0" max="50" value="1">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="jarABlack">黑球数量 (0-50):</label>
+                        <input type="number" id="jarABlack" min="0" max="50" value="0">
+                    </div>
+                </div>
+                
+                <div class="jar">
+                    <div class="jar-title">
+                        <span class="jar-icon">⚱️</span>
+                        <h2>罐子 B</h2>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>白球数量:</label>
+                        <div id="jarBWhiteInfo" class="auto-calculated">49</div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>黑球数量:</label>
+                        <div id="jarBBlackInfo" class="auto-calculated">50</div>
+                    </div>
+                </div>
+                
+                <div class="error" id="errorMessage"></div>
+            </div>
+            
+            <div class="result-section">
+                <div class="result-title">计算结果</div>
+                
+                <div class="probability-display" id="totalProbability">
+                    74.75%
+                </div>
+                <p style="text-align: center; color: #7f8c8d; margin-bottom: 20px;">抽到白球的总概率</p>
+                
+                <div class="jar-probability">
+                    <div id="jarAProbability">罐子 A：1 白球 / 1 球 → 100.00% 概率</div>
+                </div>
+                
+                <div class="jar-probability jar-b">
+                    <div id="jarBProbability">罐子 B：49 白球 / 99 球 → 49.49% 概率</div>
+                </div>
+                
+                <div class="calculation-info">
+                    <p><strong>计算原理：</strong></p>
+                    <p>总概率 = 0.5 × (罐子A白球概率) + 0.5 × (罐子B白球概率)</p>
+                    <div class="formula">
+                        P(白球) = 0.5 × (w₁/(w₁+b₁)) + 0.5 × (w₂/(w₂+b₂))
+                    </div>
+                    <p>其中：</p>
+                    <ul>
+                        <li>w₁ = 罐子A白球数量, b₁ = 罐子A黑球数量</li>
+                        <li>w₂ = 罐子B白球数量, b₂ = 罐子B黑球数量</li>
+                        <li>w₂ = 50 - w₁, b₂ = 50 - b₁</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="visualization">
+            <div class="visual-title">球分布可视化</div>
+            
+            <div class="jars-container">
+                <div class="jar-visual">
+                    <div class="jar-label">罐子 A</div>
+                    <div class="balls-container" id="jarAVisual">
+                        <div class="white-ball" title="白球"></div>
+                    </div>
+                </div>
+                
+                <div class="jar-visual">
+                    <div class="jar-label">罐子 B</div>
+                    <div class="balls-container" id="jarBVisual">
+                        <!-- 这里将通过JavaScript动态生成球 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取DOM元素
+        const jarAWhiteInput = document.getElementById('jarAWhite');
+        const jarABlackInput = document.getElementById('jarABlack');
+        const jarBWhiteInfo = document.getElementById('jarBWhiteInfo');
+        const jarBBlackInfo = document.getElementById('jarBBlackInfo');
+        const totalProbability = document.getElementById('totalProbability');
+        const jarAProbability = document.getElementById('jarAProbability');
+        const jarBProbability = document.getElementById('jarBProbability');
+        const errorMessage = document.getElementById('errorMessage');
+        const jarAVisual = document.getElementById('jarAVisual');
+        const jarBVisual = document.getElementById('jarBVisual');
+
+        // 初始化函数
+        function init() {
+            updateCalculations();
+            jarAWhiteInput.addEventListener('input', updateCalculations);
+            jarABlackInput.addEventListener('input', updateCalculations);
+        }
+
+        // 更新计算和显示
+        function updateCalculations() {
+            // 获取罐子A的输入值
+            const jarAWhite = parseInt(jarAWhiteInput.value) || 0;
+            const jarABlack = parseInt(jarABlackInput.value) || 0;
+            
+            // 验证输入
+            let error = "";
+            if (jarAWhite < 0 || jarAWhite > 50) {
+                error = "白球数量必须在0到50之间";
+            } else if (jarABlack < 0 || jarABlack > 50) {
+                error = "黑球数量必须在0到50之间";
+            } else if (jarAWhite + jarABlack === 0) {
+                error = "罐子A不能为空";
+            }
+            
+            if (error) {
+                showError(error);
+                return;
+            } else {
+                hideError();
+            }
+            
+            // 计算罐子B的球数
+            const jarBWhite = 50 - jarAWhite;
+            const jarBBlack = 50 - jarABlack;
+            
+            // 更新显示
+            jarBWhiteInfo.textContent = jarBWhite;
+            jarBBlackInfo.textContent = jarBBlack;
+            
+            // 计算概率
+            const jarATotal = jarAWhite + jarABlack;
+            const jarBTotal = jarBWhite + jarBBlack;
+            
+            const probA = jarAWhite / jarATotal;
+            const probB = jarBTotal === 0 ? 0 : jarBWhite / jarBTotal;
+            const totalProb = 0.5 * probA + 0.5 * probB;
+            
+            // 更新概率显示
+            totalProbability.textContent = `${(totalProb * 100).toFixed(2)}%`;
+            jarAProbability.textContent = `罐子 A：${jarAWhite} 白球 / ${jarATotal} 球 → ${(probA * 100).toFixed(2)}% 概率`;
+            jarBProbability.textContent = `罐子 B：${jarBWhite} 白球 / ${jarBTotal} 球 → ${(probB * 100).toFixed(2)}% 概率`;
+            
+            // 更新可视化
+            updateVisualization(jarAWhite, jarABlack, jarBWhite, jarBBlack);
+        }
+
+        // 更新球的可视化显示
+        function updateVisualization(jarAWhite, jarABlack, jarBWhite, jarBBlack) {
+            // 清空容器
+            jarAVisual.innerHTML = '';
+            jarBVisual.innerHTML = '';
+            
+            // 添加罐子A的白球
+            for (let i = 0; i < jarAWhite; i++) {
+                const ball = document.createElement('div');
+                ball.className = 'white-ball';
+                ball.title = '白球';
+                jarAVisual.appendChild(ball);
+            }
+            
+            // 添加罐子A的黑球
+            for (let i = 0; i < jarABlack; i++) {
+                const ball = document.createElement('div');
+                ball.className = 'black-ball';
+                ball.title = '黑球';
+                jarAVisual.appendChild(ball);
+            }
+            
+            // 添加罐子B的白球
+            for (let i = 0; i < jarBWhite; i++) {
+                const ball = document.createElement('div');
+                ball.className = 'white-ball';
+                ball.title = '白球';
+                jarBVisual.appendChild(ball);
+            }
+            
+            // 添加罐子B的黑球
+            for (let i = 0; i < jarBBlack; i++) {
+                const ball = document.createElement('div');
+                ball.className = 'black-ball';
+                ball.title = '黑球';
+                jarBVisual.appendChild(ball);
+            }
+        }
+
+        // 错误处理
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+
+        // 初始化应用
+        init();
+    </script>
+</body>
+</html>
